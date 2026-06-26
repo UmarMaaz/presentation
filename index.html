@@ -1,0 +1,2238 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Entrepreneurship & Pakistan's Economy</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,800;1,700&display=swap"
+    rel="stylesheet">
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    :root {
+      --teal: #028090;
+      --teal-light: #E4F4F6;
+      --teal-mid: #9DD4DA;
+      --teal-dark: #015f6b;
+      --coral: #F96167;
+      --coral-light: #FEE8E9;
+      --coral-dark: #d63d43;
+      --ink: #1A2B3C;
+      --ink2: #2C3E50;
+      --muted: #6B7A8D;
+      --muted2: #9AAABB;
+      --white: #FFFFFF;
+      --gray: #F5F7FA;
+      --gray2: #EAEEf2;
+      --gray3: #D8DDE4;
+      --card-shadow: 0 2px 16px rgba(2, 128, 144, 0.08);
+      --card-shadow-hover: 0 6px 28px rgba(2, 128, 144, 0.15);
+    }
+
+    html,
+    body {
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', sans-serif;
+      background: var(--gray);
+      color: var(--ink)
+    }
+
+    #app {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      background: #F5F7FA
+    }
+
+    /* Progress */
+    #progress-bar {
+      height: 4px;
+      background: var(--gray2);
+      position: relative;
+      z-index: 100;
+      flex-shrink: 0
+    }
+
+    #progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--teal), var(--coral));
+      transition: width 0.5s cubic-bezier(.4, 0, .2, 1);
+      width: 10%
+    }
+
+    /* Stage */
+    #stage {
+      flex: 1;
+      position: relative;
+      overflow: hidden
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem 2rem;
+      opacity: 0;
+      transform: translateX(60px);
+      transition: opacity 0.5s ease, transform 0.5s cubic-bezier(.4, 0, .2, 1);
+      pointer-events: none;
+    }
+
+    .slide.active {
+      opacity: 1;
+      transform: translateX(0);
+      pointer-events: all
+    }
+
+    .slide.exit {
+      opacity: 0;
+      transform: translateX(-60px)
+    }
+
+    /* Bottom bar */
+    #bottombar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.6rem 2rem;
+      background: var(--white);
+      border-top: 1px solid var(--gray2);
+      flex-shrink: 0;
+      z-index: 100;
+      gap: 1rem;
+      box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.04);
+    }
+
+    #slide-counter {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+      min-width: 60px;
+      letter-spacing: 0.5px
+    }
+
+    #dot-nav {
+      display: flex;
+      gap: 5px;
+      align-items: center
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--gray3);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: none;
+      padding: 0
+    }
+
+    .dot.active {
+      background: var(--teal);
+      width: 20px;
+      border-radius: 3px
+    }
+
+    .dot:hover {
+      background: var(--teal-mid)
+    }
+
+    #nav-btns {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      min-width: 120px;
+      justify-content: flex-end
+    }
+
+    .nav-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1.5px solid var(--gray3);
+      background: var(--white);
+      color: var(--ink);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+      font-size: 15px;
+    }
+
+    .nav-btn:hover {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: white
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed
+    }
+
+    #narration-toggle {
+      padding: 5px 12px;
+      border-radius: 20px;
+      border: 1.5px solid var(--gray3);
+      background: var(--white);
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 600;
+      transition: all 0.2s;
+      font-family: 'Inter', sans-serif;
+      letter-spacing: 0.3px;
+    }
+
+    #narration-toggle.on {
+      background: var(--teal-light);
+      border-color: var(--teal);
+      color: var(--teal-dark)
+    }
+
+    #fullscreen-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      border: 1.5px solid var(--gray3);
+      background: white;
+      color: var(--muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      transition: all 0.2s;
+    }
+
+    #fullscreen-btn:hover {
+      color: var(--teal);
+      border-color: var(--teal)
+    }
+
+    /* Narration */
+    #narration-drawer {
+      position: absolute;
+      bottom: 52px;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.97);
+      border-top: 2px solid var(--teal-light);
+      padding: 0.85rem 2rem;
+      transform: translateY(100%);
+      transition: transform 0.4s cubic-bezier(.4, 0, .2, 1);
+      z-index: 99;
+      box-shadow: 0 -4px 20px rgba(2, 128, 144, 0.08);
+    }
+
+    #narration-drawer.open {
+      transform: translateY(0)
+    }
+
+    .narration-label {
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 2.5px;
+      color: var(--teal);
+      font-weight: 700;
+      margin-bottom: 0.35rem
+    }
+
+    #narration-text {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.7;
+      font-style: italic
+    }
+
+    /* Common */
+    .slide-tag {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      color: var(--teal);
+      font-weight: 700;
+      margin-bottom: 0.4rem
+    }
+
+    .slide-heading {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.75rem;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 1.25rem;
+      color: var(--ink)
+    }
+
+    .slide-heading span {
+      color: var(--coral)
+    }
+
+    .teal-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--teal);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0
+    }
+
+    .slide-num-badge {
+      position: absolute;
+      top: 1rem;
+      right: 1.5rem;
+      font-size: 11px;
+      color: var(--muted2);
+      font-weight: 600;
+      letter-spacing: 1px
+    }
+
+    /* ══ SLIDE 1 ══ */
+    #s1 {
+      background: linear-gradient(135deg, #F0F8FA 0%, #E8F4F6 40%, #FEF0F1 100%)
+    }
+
+    .s1-inner {
+      max-width: 900px;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 2.5rem;
+      align-items: center
+    }
+
+    .s1-left {}
+
+    .s1-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--teal-light);
+      border: 1px solid var(--teal-mid);
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--teal-dark);
+      letter-spacing: 1px;
+      margin-bottom: 1rem
+    }
+
+    .s1-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.2rem;
+      font-weight: 800;
+      line-height: 1.2;
+      color: var(--ink);
+      margin-bottom: 0.75rem
+    }
+
+    .s1-title span {
+      color: var(--teal)
+    }
+
+    .s1-subtitle {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+      line-height: 1.5
+    }
+
+    .s1-divider {
+      width: 36px;
+      height: 3px;
+      background: var(--coral);
+      border-radius: 2px;
+      margin-bottom: 1rem
+    }
+
+    .s1-presenters {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: white;
+      border: 1px solid var(--gray2);
+      border-radius: 10px;
+      padding: 8px 14px
+    }
+
+    .s1-pname {
+      font-size: 11px;
+      color: var(--ink);
+      font-weight: 600
+    }
+
+    .s1-pid {
+      font-size: 10px;
+      color: var(--muted);
+      display: block
+    }
+
+    .s1-sep {
+      width: 1px;
+      height: 28px;
+      background: var(--gray3)
+    }
+
+    .s1-right {
+      position: relative
+    }
+
+    .s1-visual-card {
+      background: white;
+      border-radius: 20px;
+      padding: 1.5rem;
+      box-shadow: var(--card-shadow);
+      position: relative;
+      overflow: hidden
+    }
+
+    .s1-vc-label {
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--muted2);
+      margin-bottom: 0.5rem
+    }
+
+    .s1-vc-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 1rem
+    }
+
+    .s1-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      height: 80px
+    }
+
+    .s1-bar {
+      border-radius: 4px 4px 0 0;
+      transition: height 1s ease
+    }
+
+    .s1-bar-label {
+      font-size: 8px;
+      color: var(--muted);
+      margin-top: 4px;
+      text-align: center
+    }
+
+    .s1-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 10px;
+      font-weight: 600;
+      margin-top: 0.75rem
+    }
+
+    .s1-pill.teal {
+      background: var(--teal-light);
+      color: var(--teal-dark)
+    }
+
+    .s1-pill.coral {
+      background: var(--coral-light);
+      color: var(--coral-dark)
+    }
+
+    .s1-mini-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 0.75rem
+    }
+
+    .s1-mc {
+      background: var(--gray);
+      border-radius: 8px;
+      padding: 8px 10px
+    }
+
+    .s1-mc .n {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--teal)
+    }
+
+    .s1-mc .l {
+      font-size: 9px;
+      color: var(--muted);
+      line-height: 1.3
+    }
+
+    .s1-float {
+      position: absolute;
+      top: -10px;
+      right: -10px;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: var(--coral-light);
+      border: 2px solid var(--coral-light)
+    }
+
+    .scroll-hint {
+      margin-top: 1.5rem;
+      font-size: 11px;
+      color: var(--muted2);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: pulse 2s infinite
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 0.5
+      }
+
+      50% {
+        opacity: 1
+      }
+    }
+
+    .kbd {
+      padding: 2px 7px;
+      border: 1.5px solid var(--gray3);
+      border-radius: 4px;
+      font-size: 10px;
+      font-family: monospace;
+      background: white;
+      color: var(--ink)
+    }
+
+    /* ══ SLIDE 2 ══ */
+    #s2 {
+      background: white
+    }
+
+    .s2-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      max-width: 900px;
+      width: 100%;
+      align-items: center
+    }
+
+    .icon-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      margin-bottom: 0.85rem;
+      background: var(--gray);
+      border-radius: 12px;
+      padding: 0.75rem
+    }
+
+    .icon-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--teal-light);
+      border: 1px solid var(--teal-mid);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 15px
+    }
+
+    .icon-row-text strong {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 2px
+    }
+
+    .icon-row-text span {
+      font-size: 0.73rem;
+      color: var(--muted)
+    }
+
+    .callout-box {
+      margin-top: 1rem;
+      padding: 0.85rem 1.1rem;
+      background: var(--teal);
+      border-radius: 12px
+    }
+
+    .callout-box p {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: white;
+      line-height: 1.5
+    }
+
+    .callout-box p em {
+      font-style: normal;
+      color: #FFE0A3
+    }
+
+    .s2-visual {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem
+    }
+
+    /* Pakistan outline SVG visual */
+    .pk-card {
+      background: var(--gray);
+      border-radius: 16px;
+      padding: 1.25rem;
+      text-align: center
+    }
+
+    .pk-card .big-num {
+      font-size: 2.8rem;
+      font-weight: 900;
+      color: var(--teal);
+      line-height: 1
+    }
+
+    .pk-card .big-lbl {
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-top: 3px
+    }
+
+    .s2-mini-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem
+    }
+
+    .s2-mini {
+      background: var(--gray);
+      border-radius: 12px;
+      padding: 0.85rem;
+      text-align: center;
+      border: 1.5px solid transparent;
+      transition: all 0.3s ease
+    }
+
+    .s2-mini:hover {
+      border-color: var(--teal-mid);
+      background: var(--teal-light)
+    }
+
+    .s2-mini .n {
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--coral)
+    }
+
+    .s2-mini .l {
+      font-size: 9px;
+      color: var(--muted);
+      line-height: 1.4;
+      margin-top: 2px
+    }
+
+    .s2-arrow-box {
+      background: var(--coral-light);
+      border-radius: 12px;
+      padding: 0.75rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .s2-arrow-box span {
+      font-size: 18px
+    }
+
+    .s2-arrow-box p {
+      font-size: 0.73rem;
+      color: var(--coral-dark);
+      font-weight: 600;
+      line-height: 1.4
+    }
+
+    /* ══ SLIDE 3 ══ */
+    #s3 {
+      background: var(--gray)
+    }
+
+    .s3-wrap {
+      max-width: 860px;
+      width: 100%
+    }
+
+    .s3-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+      margin-top: 1.25rem
+    }
+
+    .story-card {
+      border-radius: 18px;
+      padding: 1.5rem;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s ease;
+      cursor: default
+    }
+
+    .story-card:hover {
+      transform: translateY(-3px)
+    }
+
+    .story-card.ahmed {
+      background: white;
+      border: 1.5px solid var(--gray2);
+      box-shadow: var(--card-shadow)
+    }
+
+    .story-card.sara {
+      background: var(--teal);
+      border: 1.5px solid var(--teal-dark);
+      box-shadow: 0 4px 20px rgba(2, 128, 144, 0.25)
+    }
+
+    .story-avatar-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 1rem
+    }
+
+    .story-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px
+    }
+
+    .ahmed .story-avatar {
+      background: var(--gray2)
+    }
+
+    .sara .story-avatar {
+      background: rgba(255, 255, 255, 0.2)
+    }
+
+    .story-name {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--ink)
+    }
+
+    .sara .story-name {
+      color: white
+    }
+
+    .story-subname {
+      font-size: 10px;
+      color: var(--muted)
+    }
+
+    .sara .story-subname {
+      color: rgba(255, 255, 255, 0.65)
+    }
+
+    .story-points {
+      list-style: none
+    }
+
+    .story-points li {
+      font-size: 0.75rem;
+      padding: 4px 0;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border-bottom: 1px solid var(--gray2)
+    }
+
+    .story-points li:last-child {
+      border-bottom: none
+    }
+
+    .sara .story-points li {
+      color: rgba(255, 255, 255, 0.85);
+      border-bottom-color: rgba(255, 255, 255, 0.15)
+    }
+
+    .story-points li::before {
+      content: '—';
+      color: var(--coral);
+      font-weight: 700;
+      flex-shrink: 0
+    }
+
+    .sara .story-points li::before {
+      color: #FFE0A3
+    }
+
+    .story-badge {
+      display: inline-block;
+      margin-top: 0.85rem;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px
+    }
+
+    .ahmed .story-badge {
+      background: var(--gray2);
+      color: var(--muted)
+    }
+
+    .sara .story-badge {
+      background: rgba(255, 255, 255, 0.2);
+      color: white
+    }
+
+    .s3-question {
+      margin-top: 1.1rem;
+      text-align: center;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.05rem;
+      font-style: italic;
+      color: var(--muted)
+    }
+
+    .s3-question span {
+      color: var(--coral);
+      font-style: normal;
+      font-weight: 700
+    }
+
+    /* ══ SLIDE 4 ══ */
+    #s4 {
+      background: white
+    }
+
+    .s4-wrap {
+      max-width: 900px;
+      width: 100%
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin: 1.25rem 0
+    }
+
+    .stat-block {
+      background: var(--gray);
+      border: 1.5px solid var(--gray2);
+      border-radius: 16px;
+      padding: 1.25rem;
+      text-align: center;
+      transition: all 0.3s ease;
+      cursor: default
+    }
+
+    .stat-block:hover {
+      border-color: var(--teal-mid);
+      background: var(--teal-light);
+      box-shadow: var(--card-shadow)
+    }
+
+    .stat-icon-wrap {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--teal-light);
+      border: 1px solid var(--teal-mid);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 0.6rem;
+      font-size: 16px
+    }
+
+    .stat-num {
+      font-size: 2.6rem;
+      font-weight: 900;
+      color: var(--coral);
+      line-height: 1;
+      margin-bottom: 2px;
+      font-variant-numeric: tabular-nums
+    }
+
+    .stat-unit {
+      font-size: 0.68rem;
+      color: var(--muted2);
+      margin-bottom: 5px
+    }
+
+    .stat-label {
+      font-size: 0.7rem;
+      color: var(--muted);
+      line-height: 1.5
+    }
+
+    .insights-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem
+    }
+
+    .insight-item {
+      display: flex;
+      gap: 0.75rem;
+      align-items: flex-start;
+      background: var(--gray);
+      border: 1px solid var(--gray2);
+      border-radius: 12px;
+      padding: 0.85rem;
+      transition: all 0.2s
+    }
+
+    .insight-item:hover {
+      border-color: var(--teal-mid);
+      background: var(--teal-light)
+    }
+
+    .insight-icon {
+      font-size: 20px;
+      flex-shrink: 0;
+      margin-top: 1px
+    }
+
+    .insight-text strong {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 3px
+    }
+
+    .insight-text span {
+      font-size: 0.7rem;
+      color: var(--muted);
+      line-height: 1.5
+    }
+
+    /* ══ SLIDE 5 ══ */
+    #s5 {
+      background: var(--gray)
+    }
+
+    .s5-wrap {
+      max-width: 820px;
+      width: 100%
+    }
+
+    .ripple-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-top: 1rem
+    }
+
+    .ripple-card {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      background: white;
+      border: 1.5px solid var(--gray2);
+      border-radius: 14px;
+      padding: 1rem 1.25rem;
+      transition: all 0.3s ease;
+      cursor: default
+    }
+
+    .ripple-card:hover {
+      border-color: var(--teal);
+      box-shadow: var(--card-shadow-hover);
+      transform: translateX(4px)
+    }
+
+    .ripple-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: var(--teal);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(2, 128, 144, 0.2)
+    }
+
+    .ripple-content {
+      flex: 1
+    }
+
+    .ripple-content strong {
+      display: block;
+      font-size: 0.87rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 3px
+    }
+
+    .ripple-content p {
+      font-size: 0.72rem;
+      color: var(--muted);
+      line-height: 1.5
+    }
+
+    .ripple-tag {
+      padding: 5px 12px;
+      background: var(--coral-light);
+      border: 1px solid rgba(249, 97, 103, 0.2);
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--coral-dark);
+      white-space: nowrap
+    }
+
+    /* ══ SLIDE 6 ══ */
+    #s6 {
+      background: white
+    }
+
+    .s6-wrap {
+      max-width: 900px;
+      width: 100%
+    }
+
+    .story-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-top: 1.1rem
+    }
+
+    .company-card {
+      background: var(--gray);
+      border: 1.5px solid var(--gray2);
+      border-radius: 16px;
+      padding: 1.25rem;
+      transition: all 0.3s ease;
+      cursor: default;
+      position: relative;
+      overflow: hidden
+    }
+
+    .company-card:hover {
+      background: white;
+      border-color: var(--teal);
+      box-shadow: var(--card-shadow-hover);
+      transform: translateY(-3px)
+    }
+
+    .company-card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--teal), var(--coral))
+    }
+
+    .company-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--teal-light);
+      border: 1px solid var(--teal-mid);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      margin-bottom: 0.75rem
+    }
+
+    .company-name {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--teal-dark);
+      margin-bottom: 2px
+    }
+
+    .company-sector {
+      font-size: 9px;
+      color: var(--coral);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 700;
+      margin-bottom: 0.65rem
+    }
+
+    .company-desc {
+      font-size: 0.71rem;
+      color: var(--muted);
+      line-height: 1.6
+    }
+
+    .company-badge {
+      display: inline-block;
+      margin-top: 0.65rem;
+      padding: 3px 10px;
+      border-radius: 20px;
+      background: var(--teal-light);
+      border: 1px solid var(--teal-mid);
+      font-size: 9px;
+      color: var(--teal-dark);
+      font-weight: 700
+    }
+
+    .s6-quote {
+      margin-top: 0.85rem;
+      text-align: center;
+      font-size: 0.75rem;
+      font-style: italic;
+      color: var(--muted2);
+      padding: 0 2rem
+    }
+
+    /* ══ SLIDE 7 ══ */
+    #s7 {
+      background: var(--gray)
+    }
+
+    .s7-grid {
+      display: grid;
+      grid-template-columns: 1fr 0.85fr;
+      gap: 2rem;
+      max-width: 900px;
+      width: 100%;
+      align-items: stretch
+    }
+
+    .barrier-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem
+    }
+
+    .barrier-card {
+      display: flex;
+      gap: 0.75rem;
+      align-items: flex-start;
+      background: white;
+      border: 1.5px solid var(--gray2);
+      border-radius: 12px;
+      padding: 0.9rem;
+      transition: all 0.3s ease;
+      border-left: 3px solid var(--coral)
+    }
+
+    .barrier-card:hover {
+      box-shadow: 0 3px 16px rgba(249, 97, 103, 0.1);
+      border-color: var(--coral)
+    }
+
+    .barrier-warn {
+      font-size: 20px;
+      flex-shrink: 0;
+      margin-top: 2px
+    }
+
+    .barrier-text strong {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 3px
+    }
+
+    .barrier-text p {
+      font-size: 0.7rem;
+      color: var(--muted);
+      line-height: 1.5
+    }
+
+    .s7-note {
+      margin-top: 0.65rem;
+      padding: 0.7rem 0.9rem;
+      border-left: 2px solid var(--coral);
+      background: var(--coral-light);
+      border-radius: 0 8px 8px 0
+    }
+
+    .s7-note p {
+      font-size: 0.7rem;
+      color: var(--coral-dark);
+      font-style: italic;
+      line-height: 1.5
+    }
+
+    .s7-right {
+      display: flex;
+      flex-direction: column;
+      height: 100%
+    }
+
+    /* Wall SVG visual */
+    .wall-svg-wrap {
+      background: white;
+      border-radius: 16px;
+      padding: 1.25rem;
+      box-shadow: var(--card-shadow);
+      width: 100%
+    }
+
+    .wall-svg-wrap svg {
+      display: block;
+      margin: 0 auto
+    }
+
+    /* ══ SLIDE 8 ══ */
+    #s8 {
+      background: white
+    }
+
+    .s8-wrap {
+      max-width: 900px;
+      width: 100%
+    }
+
+    .s8-hero {
+      background: linear-gradient(135deg, var(--teal-light), #E8F8FA);
+      border-radius: 16px;
+      padding: 1.1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      border: 1px solid var(--teal-mid)
+    }
+
+    .s8-hero-text strong {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--teal-dark);
+      margin-bottom: 3px
+    }
+
+    .s8-hero-text span {
+      font-size: 0.73rem;
+      color: var(--muted)
+    }
+
+    .s8-hero-stat {
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--teal);
+      margin-left: auto;
+      white-space: nowrap
+    }
+
+    .s8-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1rem
+    }
+
+    .opp-card {
+      background: var(--gray);
+      border: 1.5px solid var(--gray2);
+      border-radius: 14px;
+      padding: 1.1rem;
+      text-align: center;
+      transition: all 0.3s ease;
+      cursor: default
+    }
+
+    .opp-card:hover {
+      background: white;
+      border-color: var(--teal);
+      box-shadow: var(--card-shadow-hover);
+      transform: translateY(-3px)
+    }
+
+    .opp-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: var(--teal-light);
+      border: 1.5px solid var(--teal-mid);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      margin: 0 auto 0.6rem
+    }
+
+    .opp-heading {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 0.25rem
+    }
+
+    .opp-stat {
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: var(--coral);
+      margin-bottom: 0.4rem;
+      line-height: 1
+    }
+
+    .opp-desc {
+      font-size: 0.68rem;
+      color: var(--muted);
+      line-height: 1.5
+    }
+
+    .s8-tagline {
+      text-align: center;
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem;
+      font-style: italic;
+      color: var(--muted);
+      padding: 0 1rem
+    }
+
+    .s8-tagline em {
+      font-style: normal;
+      color: var(--coral);
+      font-weight: 700
+    }
+
+    /* ══ SLIDE 9 ══ */
+    #s9 {
+      background: var(--gray)
+    }
+
+    .s9-wrap {
+      max-width: 860px;
+      width: 100%
+    }
+
+    .s9-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+      margin-top: 1.25rem
+    }
+
+    .outcome-card {
+      border-radius: 18px;
+      padding: 1.4rem;
+      transition: transform 0.3s ease
+    }
+
+    .outcome-card:hover {
+      transform: translateY(-2px)
+    }
+
+    .outcome-card.ahmed-out {
+      background: white;
+      border: 1.5px solid var(--gray2);
+      box-shadow: var(--card-shadow)
+    }
+
+    .outcome-card.sara-out {
+      background: var(--teal);
+      border: 1.5px solid var(--teal-dark);
+      box-shadow: 0 4px 20px rgba(2, 128, 144, 0.2)
+    }
+
+    .outcome-years {
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      font-weight: 700;
+      margin-bottom: 0.4rem
+    }
+
+    .ahmed-out .outcome-years {
+      color: var(--muted2)
+    }
+
+    .sara-out .outcome-years {
+      color: rgba(255, 255, 255, 0.65)
+    }
+
+    .outcome-name {
+      font-size: 1rem;
+      font-weight: 800;
+      margin-bottom: 0.85rem
+    }
+
+    .ahmed-out .outcome-name {
+      color: var(--ink)
+    }
+
+    .sara-out .outcome-name {
+      color: white
+    }
+
+    .outcome-list {
+      list-style: none
+    }
+
+    .outcome-list li {
+      font-size: 0.74rem;
+      padding: 5px 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--gray2)
+    }
+
+    .outcome-list li:last-child {
+      border-bottom: none
+    }
+
+    .ahmed-out .outcome-list li {
+      color: var(--muted)
+    }
+
+    .sara-out .outcome-list li {
+      color: rgba(255, 255, 255, 0.88);
+      border-bottom-color: rgba(255, 255, 255, 0.15)
+    }
+
+    .outcome-badge {
+      display: inline-block;
+      margin-top: 0.85rem;
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700
+    }
+
+    .ahmed-out .outcome-badge {
+      background: var(--gray2);
+      color: var(--muted)
+    }
+
+    .sara-out .outcome-badge {
+      background: var(--coral);
+      color: white
+    }
+
+    .s9-conclusion {
+      margin-top: 1rem;
+      padding: 0.85rem 1.25rem;
+      background: white;
+      border: 1.5px solid var(--teal-mid);
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: var(--card-shadow)
+    }
+
+    .s9-conclusion p {
+      font-size: 0.79rem;
+      color: var(--muted);
+      line-height: 1.6
+    }
+
+    .s9-conclusion strong {
+      color: var(--ink)
+    }
+
+    /* ══ SLIDE 10 ══ */
+    #s10 {
+      background: linear-gradient(135deg, #028090 0%, #015f6b 100%)
+    }
+
+    .s10-wrap {
+      max-width: 700px;
+      width: 100%;
+      text-align: center
+    }
+
+    .s10-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 10px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.8);
+      letter-spacing: 1px;
+      margin-bottom: 0.75rem
+    }
+
+    .s10-heading {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.4rem;
+      font-weight: 800;
+      color: white;
+      margin-bottom: 0.4rem;
+      line-height: 1.15
+    }
+
+    .s10-sub {
+      font-size: 0.8rem;
+      color: rgba(255, 255, 255, 0.55);
+      margin-bottom: 1.75rem;
+      letter-spacing: 1px
+    }
+
+    .s10-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      margin-bottom: 1.5rem;
+      max-width: 460px;
+      margin-left: auto;
+      margin-right: auto;
+      text-align: left
+    }
+
+    .s10-action {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.7rem 1rem;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      transition: all 0.2s ease;
+      cursor: default
+    }
+
+    .s10-action:hover {
+      background: rgba(255, 255, 255, 0.2)
+    }
+
+    .s10-arrow {
+      color: var(--coral-light);
+      font-size: 16px;
+      flex-shrink: 0;
+      font-weight: 800
+    }
+
+    .s10-action span {
+      font-size: 0.8rem;
+      color: rgba(255, 255, 255, 0.9);
+      font-weight: 500
+    }
+
+    .s10-quote {
+      padding: 0.9rem 1.5rem;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 12px;
+      margin-bottom: 1.25rem;
+      background: rgba(255, 255, 255, 0.1);
+      max-width: 500px;
+      margin-left: auto;
+      margin-right: auto
+    }
+
+    .s10-quote p {
+      font-family: 'Playfair Display', serif;
+      font-size: 0.95rem;
+      font-style: italic;
+      color: white;
+      line-height: 1.5
+    }
+
+    .s10-divider {
+      width: 36px;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.3);
+      margin: 0 auto 0.85rem
+    }
+
+    .s10-presenters {
+      font-size: 0.75rem;
+      color: rgba(255, 255, 255, 0.6);
+      margin-bottom: 4px
+    }
+
+    .s10-presenters strong {
+      color: rgba(255, 255, 255, 0.9);
+      font-weight: 600
+    }
+
+    .s10-thanks {
+      font-size: 0.65rem;
+      color: rgba(255, 255, 255, 0.35);
+      text-transform: uppercase;
+      letter-spacing: 2.5px
+    }
+
+    /* Particles — light version */
+    #particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden
+    }
+
+    .particle {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      opacity: 0;
+      animation: float var(--d, 8s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s)
+    }
+
+    @keyframes float {
+      0% {
+        opacity: 0;
+        transform: translateY(0)
+      }
+
+      20% {
+        opacity: 0.5
+      }
+
+      80% {
+        opacity: 0.1
+      }
+
+      100% {
+        opacity: 0;
+        transform: translateY(-100px) translateX(15px)
+      }
+    }
+
+    .slide-bg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      opacity: 0.05;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .slide > div:not(.slide-bg):not(.slide-num-badge) {
+      position: relative;
+      z-index: 1;
+    }
+
+    .slide-num-badge {
+      z-index: 2;
+    }
+
+    #shortcut-hint {
+      position: fixed;
+      top: 0.75rem;
+      right: 1rem;
+      background: white;
+      border: 1px solid var(--gray2);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 10px;
+      color: var(--muted);
+      z-index: 200;
+      pointer-events: none;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06)
+    }
+  </style>
+</head>
+
+<body>
+  <div id="particles"></div>
+  <div id="shortcut-hint">← → navigate &nbsp;·&nbsp; N script &nbsp;·&nbsp; F fullscreen</div>
+  <div id="app">
+    <div id="progress-bar">
+      <div id="progress-fill"></div>
+    </div>
+    <div id="stage">
+
+      <!-- ══ SLIDE 1 — TITLE ══ -->
+      <div class="slide active" id="s1">
+        <div class="slide-bg" style="background-image: url('s1_economy_growth_1782454682647.png');"></div>
+        <div class="slide-num-badge">01 / 10</div>
+        <div class="s1-inner">
+          <div class="s1-left">
+            <div class="s1-eyebrow">📚 CECOS University · 2022</div>
+            <h1 class="s1-title">Entrepreneurship &amp; Pakistan's <span>Economic Growth</span></h1>
+            <div class="s1-subtitle">Turning Job Seekers into Job Creators — A structured look at why entrepreneurship
+              is not optional for Pakistan's future.</div>
+            <div class="s1-divider"></div>
+            <div class="s1-presenters">
+              <div>
+                <div class="s1-pname">Umar Maaz</div>
+                <span class="s1-pid">CU-2961-2022-A</span>
+              </div>
+              <div class="s1-sep"></div>
+              <div>
+                <div class="s1-pname">Hina Khan</div>
+                <span class="s1-pid">CU-2938-2022-A</span>
+              </div>
+            </div>
+            <div class="scroll-hint" style="margin-top:1.25rem">
+              Press <span class="kbd">→</span> or use arrows below to begin
+            </div>
+          </div>
+          <div class="s1-right">
+            <div class="s1-visual-card">
+              <div class="s1-float"></div>
+              <div class="s1-vc-label">Pakistan Youth Economy</div>
+              <div class="s1-vc-title">Job Seekers vs. Available Opportunities</div>
+              <!-- Clean generated image visual -->
+              <div style="border-radius:12px; overflow:hidden; margin-top:0.25rem;">
+                <img src="s1_economy_growth_1782454682647.png" alt="Pakistan Economy Growth" style="width:100%; height:180px; object-fit:cover; display:block; border-radius:12px;">
+              </div>
+              <div class="s1-mini-cards" style="margin-top:0.85rem">
+                <div class="s1-mc">
+                  <div class="n">2M</div>
+                  <div class="l">New seekers yearly</div>
+                </div>
+                <div class="s1-mc">
+                  <div class="n">60%</div>
+                  <div class="l">Under 30 years old</div>
+                </div>
+              </div>
+              <div style="margin-top:0.6rem;display:flex;gap:5px;flex-wrap:wrap">
+                <span class="s1-pill teal">🇵🇰 240M Population</span>
+                <span class="s1-pill coral">⚡ Gap is Massive</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ SLIDE 2 — THE PROBLEM ══ -->
+      <div class="slide" id="s2">
+        <div class="slide-bg" style="background-image: url('s2_youth_population_1782454694418.png');"></div>
+        <div class="slide-num-badge">02 / 10</div>
+        <div class="s2-grid">
+          <div>
+            <div class="slide-tag">The Problem</div>
+            <h2 class="slide-heading">Why Are We Talking About This?</h2>
+            <div class="icon-row">
+              <div class="icon-circle">🇵🇰</div>
+              <div class="icon-row-text"><strong>240 Million+ People</strong><span>Pakistan's total population — one of
+                  Asia's largest and fastest-growing</span></div>
+            </div>
+            <div class="icon-row">
+              <div class="icon-circle">👥</div>
+              <div class="icon-row-text"><strong>60% Under 30</strong><span>The largest youth population in the
+                  country's entire history</span></div>
+            </div>
+            <div class="icon-row">
+              <div class="icon-circle">🚫</div>
+              <div class="icon-row-text"><strong>Job Market is Saturated</strong><span>Government and corporate jobs
+                  cannot absorb this massive demand</span></div>
+            </div>
+            <div class="callout-box">
+              <p>We must shift from an <em>EMPLOYEE mindset</em> → to an <em>ENTREPRENEUR mindset</em></p>
+            </div>
+          </div>
+          <div class="s2-visual">
+            <!-- Clean generated image hero -->
+            <div style="border-radius:16px; overflow:hidden; margin-bottom:0.75rem;">
+              <img src="s2_youth_population_1782454694418.png" alt="Pakistan Youth Population" style="width:100%; height:170px; object-fit:cover; display:block;">
+            </div>
+            <div class="s2-mini-grid">
+              <div class="s2-mini">
+                <div class="n">2M</div>
+                <div class="l">New job seekers every year</div>
+              </div>
+              <div class="s2-mini">
+                <div class="n">&lt;1%</div>
+                <div class="l">Government jobs added yearly</div>
+              </div>
+            </div>
+            <div class="s2-arrow-box">
+              <span>📉</span>
+              <p>The gap between seekers and available jobs grows every single year — this is a crisis.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ SLIDE 3 — STORY HOOK ══ -->
+      <div class="slide" id="s3">
+        <div class="slide-bg" style="background-image: url('s3_two_paths_1782454705481.png');"></div>
+        <div class="slide-num-badge">03 / 10</div>
+        <div class="s3-wrap">
+          <div class="slide-tag">The Story Hook</div>
+          <h2 class="slide-heading" style="margin-bottom:0.5rem">Two Graduates. <span>Two Very Different Paths.</span></h2>
+          <div style="text-align:center; margin-bottom: 1rem;">
+            <img src="s3_two_paths_1782454705481.png" style="width:100%; max-width:600px; border-radius:16px; object-fit:cover; height: 160px;">
+          </div>
+          <div class="s3-cards" style="margin-top:0;">
+            <div class="story-card ahmed">
+              <div class="story-avatar-row">
+                <div class="story-avatar">😟</div>
+                <div>
+                  <div class="story-name">Ahmed</div>
+                  <div class="story-subname">Plays it "safe"</div>
+                </div>
+              </div>
+              <ul class="story-points">
+                <li>Graduates with a degree</li>
+                <li>Applies for a single government job</li>
+                <li>Waits months. Then more months.</li>
+                <li>Still waiting. No reply received.</li>
+              </ul>
+              <span class="story-badge">Strategy: Wait for Safety</span>
+            </div>
+            <div class="story-card sara">
+              <div class="story-avatar-row">
+                <div class="story-avatar">💪</div>
+                <div>
+                  <div class="story-name">Sara</div>
+                  <div class="story-subname" style="color:rgba(255,255,255,0.6)">Takes a risk</div>
+                </div>
+              </div>
+              <ul class="story-points">
+                <li>Same degree as Ahmed</li>
+                <li>Faces rejection from every employer</li>
+                <li>Starts a small home business</li>
+                <li>Reinvests. Learns. Grows.</li>
+              </ul>
+              <span class="story-badge">Strategy: Build It Herself</span>
+            </div>
+          </div>
+          <p class="s3-question">Who will be financially secure <span>5 years from now?</span></p>
+        </div>
+      </div>
+
+      <!-- ══ SLIDE 4 — NUMBERS ══ -->
+      <div class="slide" id="s4">
+        <div class="slide-bg" style="background-image: url('s4_hard_reality_1782454715894.png');"></div>
+        <div class="slide-num-badge">04 / 10</div>
+        <div class="s4-wrap">
+          <div class="slide-tag">Hard Reality</div>
+          <h2 class="slide-heading" style="margin-bottom:0.5rem">The Numbers We <span>Cannot Ignore</span></h2>
+          <div style="text-align:center; margin-bottom: 1rem;">
+            <img src="s4_hard_reality_1782454715894.png" style="width:100%; max-width:600px; border-radius:16px; object-fit:cover; height: 160px;">
+          </div>
+          <div class="stats-row">
+            <div class="stat-block">
+              <div class="stat-icon-wrap">📈</div>
+              <div class="stat-num" data-target="2">0</div>
+              <div class="stat-unit">Million</div>
+              <div class="stat-label">Young people entering Pakistan's job market every single year</div>
+            </div>
+            <div class="stat-block">
+              <div class="stat-icon-wrap">🏛️</div>
+              <div class="stat-num">&lt;1%</div>
+              <div class="stat-unit">&nbsp;</div>
+              <div class="stat-label">New government jobs added annually vs. the actual demand</div>
+            </div>
+            <div class="stat-block">
+              <div class="stat-icon-wrap">🏪</div>
+              <div class="stat-num" data-target="90">0</div>
+              <div class="stat-unit">Percent</div>
+              <div class="stat-label">Of all Pakistani businesses are Small and Medium Enterprises</div>
+            </div>
+          </div>
+          <div class="insights-row">
+            <div class="insight-item">
+              <span class="insight-icon">⚠️</span>
+              <div class="insight-text"><strong>Dependency on Imports & Foreign Aid</strong><span>Draining our foreign
+                  exchange reserves every single year — unsustainable</span></div>
+            </div>
+            <div class="insight-item">
+              <span class="insight-icon">💡</span>
+              <div class="insight-text"><strong>Build From Within — No Alternative</strong><span>We cannot fix this
+                  economy by borrowing. We must create real wealth at home.</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ SLIDE 5 — RIPPLE EFFECT ══ -->
+      <div class="slide" id="s5">
+        <div class="slide-bg" style="background-image: url('s5_ripple_effect_1782454726887.png');"></div>
+        <div class="slide-num-badge">05 / 10</div>
+        <div class="s5-wrap">
+          <div class="slide-tag">Economic Impact</div>
+          <h2 class="slide-heading" style="margin-bottom:0.5rem">The Ripple Effect of <span>One Small Business</span></h2>
+          <div style="text-align:center; margin-bottom: 1rem;">
+            <img src="s5_ripple_effect_1782454726887.png" style="width:100%; max-width:600px; border-radius:16px; object-fit:cover; height: 160px;">
+          </div>
+          <div class="ripple-cards">
+            <div class="ripple-card">
+              <div class="ripple-icon">👥</div>
+              <div class="ripple-content">
+                <strong>Direct Job Creation</strong>
+                <p>One successful entrepreneur creates 5–10 new local jobs — drivers, accountants, salespeople, delivery
+                  riders, and more for their community.</p>
+              </div>
+              <div class="ripple-tag">× 10 Jobs</div>
+            </div>
+            <div class="ripple-card">
+              <div class="ripple-icon">🏭</div>
+              <div class="ripple-content">
+                <strong>Import Substitution</strong>
+                <p>Local businesses produce goods inside Pakistan instead of importing from China or the US — directly
+                  saving precious foreign currency (dollars).</p>
+              </div>
+              <div class="ripple-tag">Saves $$$</div>
+            </div>
+            <div class="ripple-card">
+              <div class="ripple-icon">📊</div>
+              <div class="ripple-content">
+                <strong>Wealth Distribution Across Society</strong>
+                <p>SMEs make up 90% of all Pakistani businesses and employ nearly 80% of the entire non-agricultural
+                  workforce — the real backbone.</p>
+              </div>
+              <div class="ripple-tag">80% Jobs</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ SLIDE 6 — REAL STORIES ══ -->
+      <div class="slide" id="s6">
+        <div class="slide-bg" style="background-image: url('s6_local_startups_1782454745699.png');"></div>
+        <div class="slide-num-badge">06 / 10</div>
+        <div class="s6-wrap">
+          <div class="slide-tag">Real Stories</div>
+          <h2 class="slide-heading" style="margin-bottom:0.5rem">Local Problems Solved by <span>Local Founders</span></h2>
+          <div style="text-align:center; margin-bottom: 1rem;">
+            <img src="s6_local_startups_1782454745699.png" style="width:100%; max-width:600px; border-radius:16px; object-fit:cover; height: 160px;">
+          </div>
+          <div class="story-cards">
+            <div class="company-card">
+              <div class="company-icon">💼</div>
+              <div class="company-name">Rozee.pk</div>
+              <div class="company-sector">Employment Platform</div>
+              <p class="company-desc">Built Pakistan's largest online job platform — connecting millions of seekers to
+                employers. Ended the era of waiting for newspaper ads and manual applications forever.</p>
+              <span class="company-badge">Millions Connected</span>
+            </div>
+            <div class="company-card">
+              <div class="company-icon">🏍️</div>
+              <div class="company-name">Bykea</div>
+              <div class="company-sector">Logistics & Mobility</div>
+              <p class="company-desc">Hired thousands of daily-wage bike riders across major cities. Gave the working
+                class instant daily income, financial access, and dignified employment on their schedule.</p>
+              <span class="company-badge">Thousands Employed</span>
+            </div>
+            <div class="company-card">
+              <div class="company-icon">🩺</div>
+              <div class="company-name">Sehat Kahani</div>
+              <div class="company-sector">Telemedicine</div>
+              <p class="company-desc">Connected qualified female doctors to patients in remote rural villages via
+                smartphone. Brought healthcare to communities that had never once seen a clinic nearby.</p>
+              <span class="company-badge">Rural Pakistan Reached</span>
+            </div>
+          </div>
+          <p class="s6-quote">"They didn't invent rockets. They looked at the chaos around them and said: I can build a
+            fix for this."</p>
+        </div>
+      </div>
+
+      <!-- ══ SLIDE 7 — BARRIERS ══ -->
+      <div class="slide" id="s7">
+        <div class="slide-bg" style="background-image: url('s7_business_barriers_1782455172575.png');"></div>
+        <div class="slide-num-badge">07 / 10</div>
+        <div class="s7-grid">
+          <div>
+            <div class="slide-tag">The Barriers</div>
+            <h2 class="slide-heading">The Heavy Friction Facing <span>Pakistani Founders</span></h2>
+            <div class="barrier-cards">
+              <div class="barrier-card">
+                <span class="barrier-warn">💰</span>
+                <div class="barrier-text"><strong>No Access to Capital</strong>
+                  <p>Banks demand land as collateral before any loan approval. Most young people own nothing. Funding
+                    stays permanently out of reach.</p>
+                </div>
+              </div>
+              <div class="barrier-card">
+                <span class="barrier-warn">⚡</span>
+                <div class="barrier-text"><strong>The Energy Crisis</strong>
+                  <p>Frequent load-shedding shuts down manufacturing operations. You cannot deliver orders on time when
+                    machines lose power for hours daily.</p>
+                </div>
+              </div>
+              <div class="barrier-card">
+                <span class="barrier-warn">🏛️</span>
+                <div class="barrier-text"><strong>Bureaucratic Red Tape</strong>
+                  <p>Registering a business requires visiting multiple government offices and weeks of waiting — killing
+                    motivation before earning day one.</p>
+                </div>
+              </div>
+            </div>
+            <div class="s7-note">
+              <p>Pakistan ranks poorly on the Global Ease of Doing Business index. These walls must come down — but we
+                build anyway.</p>
+            </div>
+          </div>
+          <div class="s7-right">
+            <!-- Generated image filling full column height -->
+            <div style="position:relative; border-radius:16px; overflow:hidden; flex:1; min-height:0;">
+              <img src="s7_business_barriers_1782455172575.png" alt="Business Barriers" style="width:100%; height:100%; object-fit:cover; display:block;">
+              <!-- Ranking badge overlay -->
+              <div style="position:absolute; bottom:12px; right:12px; background:rgba(249,97,103,0.92); border-radius:10px; padding:8px 14px; text-align:center; backdrop-filter:blur(6px);">
+                <div style="font-size:9px; color:rgba(255,255,255,0.8); text-transform:uppercase; letter-spacing:1.5px; font-weight:700;">Ease of Doing Business</div>
+                <div style="font-size:1.6rem; font-weight:900; color:#fff; line-height:1.1;">108th</div>
+                <div style="font-size:9px; color:rgba(255,255,255,0.75); font-weight:500;">Global Ranking</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ SLIDE 8 — DIGITAL OPP ══ -->
+      <div class="slide" id="s8">
+        <div class="slide-bg" style="background-image: url('s8_digital_opportunity_1782455189245.png');"></div>
+        <div class="slide-num-badge">08 / 10</div>
+        <div class="s8-wrap">
+          <div class="slide-tag">The Opportunity</div>
+          <h2 class="slide-heading" style="margin-bottom:0.5rem">The Tech Revolution Is Pakistan's <span>Golden Ticket</span></h2>
+          <div style="text-align:center; margin-bottom: 0.75rem;">
+            <img src="s8_digital_opportunity_1782455189245.png" alt="Digital Opportunity" style="width:100%; max-width:560px; border-radius:14px; object-fit:cover; height:150px; display:block; margin:0 auto;">
+          </div>
+          <div class="s8-hero">
+            <div style="font-size:32px">💻</div>
+            <div class="s8-hero-text">
+              <strong>Pakistan's Freelance Economy is Booming</strong>
+              <span>Young coders, designers and writers selling skills globally — earning in dollars from home</span>
+            </div>
+            <div class="s8-hero-stat">#4 🌍</div>
+          </div>
+          <div class="s8-cards">
+            <div class="opp-card">
+              <div class="opp-icon">💻</div>
+              <div class="opp-heading">Freelancing Powerhouse</div>
+              <div class="opp-stat">#4 in World</div>
+              <p class="opp-desc">Pakistan is the 4th largest freelancing nation globally. Selling skills to
+                international clients and earning in US dollars from home.</p>
+            </div>
+            <div class="opp-card">
+              <div class="opp-icon">📱</div>
+              <div class="opp-heading">Massive Local Market</div>
+              <div class="opp-stat">100M+ Users</div>
+              <p class="opp-desc">Pakistan has over 100 million active internet users. A massive ready audience waiting
+                for local apps, digital services, and platforms.</p>
+            </div>
+            <div class="opp-card">
+              <div class="opp-icon">🌱</div>
+              <div class="opp-heading">Next Goldmines</div>
+              <div class="opp-stat">Agri + Fintech</div>
+              <p class="opp-desc">Agri-Tech helps farmers get better crop prices. Fintech brings digital banking to
+                millions without bank accounts. Both wide open.</p>
+            </div>
+          </div>
+          <p class="s8-tagline">A laptop and a WiFi connection can <em>fund an entire family.</em></p>
+        </div>
+      </div>
+
+      <!-- ══ SLIDE 9 — CONCLUSION ══ -->
+      <div class="slide" id="s9">
+        <div class="slide-bg" style="background-image: url('s9_future_outcomes_1782455204937.png');"></div>
+        <div class="slide-num-badge">09 / 10</div>
+        <div class="s9-wrap">
+          <div class="slide-tag">5 Years Later</div>
+          <h2 class="slide-heading" style="margin-bottom:0.5rem">Who Is <span>Safe Now?</span></h2>
+          <div style="text-align:center; margin-bottom: 0.75rem;">
+            <img src="s9_future_outcomes_1782455204937.png" alt="Ahmed vs Sara Outcomes" style="width:100%; max-width:560px; border-radius:14px; object-fit:cover; height:150px; display:block; margin:0 auto;">
+          </div>
+          <div class="s9-cards">
+            <div class="outcome-card ahmed-out">
+              <div class="outcome-years">5 years later</div>
+              <div class="outcome-name">Ahmed</div>
+              <ul class="outcome-list">
+                <li>⏳ Still waiting for a government vacancy</li>
+                <li>😔 No income. No independence.</li>
+                <li>🔒 Frustrated, dependent, and stuck.</li>
+                <li>📉 No skills added. No progress made.</li>
+              </ul>
+              <span class="outcome-badge">Result: Still Waiting</span>
+            </div>
+            <div class="outcome-card sara-out">
+              <div class="outcome-years">5 years later</div>
+              <div class="outcome-name">Sara</div>
+              <ul class="outcome-list">
+                <li>🏭 Grew her home business into a workshop</li>
+                <li>👷 Now employs 15 full-time workers</li>
+                <li>🎓 Trains other young women to do the same</li>
+                <li>💰 Her business feeds 15 families</li>
+              </ul>
+              <span class="outcome-badge">Result: 15 Families Fed</span>
+            </div>
+          </div>
+          <div class="s9-conclusion">
+            <p><strong>Entrepreneurship is not just for the wealthy.</strong> It is the only sustainable path to
+              economic freedom and national stability. We need millions of Saras across every city and village.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ SLIDE 10 — CTA ══ -->
+      <div class="slide" id="s10">
+        <div class="slide-bg" style="background-image: url('s10_call_to_action_1782455220890.png'); opacity: 0.12;"></div>
+        <div class="slide-num-badge" style="color:rgba(255,255,255,0.35)">10 / 10</div>
+        <div class="s10-wrap">
+          <div class="s10-tag">🎯 Call to Action</div>
+          <h2 class="s10-heading">Build the Job You Want</h2>
+          <p class="s10-sub" style="margin-bottom:0.5rem">A call to action for Pakistan's future builders</p>
+          <div style="text-align:center; margin-bottom: 0.75rem;">
+            <img src="s10_call_to_action_1782455220890.png" alt="Build Your Future" style="width:100%; max-width:480px; border-radius:14px; object-fit:cover; height:140px; display:block; margin:0 auto; opacity:0.92;">
+          </div>
+          <div class="s10-actions">
+            <div class="s10-action"><span class="s10-arrow">→</span><span>Don't wait for the perfect job to appear.
+                Create it.</span></div>
+            <div class="s10-action"><span class="s10-arrow">→</span><span>Look at the problems around you. Can you fix
+                even one?</span></div>
+            <div class="s10-action"><span class="s10-arrow">→</span><span>Support local businesses in your community
+                today.</span></div>
+          </div>
+          <div class="s10-quote">
+            <p>"If you don't see the job you want… why not create it yourself?"</p>
+          </div>
+          <div class="s10-divider"></div>
+          <p class="s10-presenters"><strong>Umar Maaz (CU-2961-2022-A) &nbsp;|&nbsp; Hina Khan (CU-2938-2022-A)</strong>
+          </p>
+          <p class="s10-thanks">Thank You · Questions Are Welcome</p>
+        </div>
+      </div>
+
+    </div><!-- /stage -->
+
+    <div id="narration-drawer">
+      <div class="narration-label">Presenter Script</div>
+      <div id="narration-text"></div>
+    </div>
+
+    <div id="bottombar">
+      <div id="slide-counter">01 / 10</div>
+      <div id="dot-nav"></div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <button id="narration-toggle">📋 Script</button>
+        <button id="fullscreen-btn" title="Fullscreen">⛶</button>
+        <div id="nav-btns">
+          <button class="nav-btn" id="prev-btn" disabled>←</button>
+          <button class="nav-btn" id="next-btn">→</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const narrations = [
+      "Pakistan has one of the youngest populations in the world — a youth bulge. But that is only an asset if we can give them jobs. If we cannot, it becomes a crisis. This presentation is not just about starting businesses. It is about saving our economy.",
+      "The youth bulge is only an asset if jobs exist. Today, they don't — not in enough numbers. This is not just an economic topic. It is a survival conversation for 240 million people.",
+      "Ahmed is doing what society calls safe. Sara took a risk. Keep both of them in mind as we go through this. By the end, we will find out who actually ended up safer — and why that answer matters for every person in this room.",
+      "The government cannot hire 2 million people per year. Even Pakistan's largest private companies hire only a few hundred annually. The math is ruthless — it forces us to choose entrepreneurship, not as an option, but as a necessity.",
+      "Entrepreneurship in Pakistan doesn't look like Silicon Valley. It looks like a tailor shop, a home bakery, a freelance coder. These small businesses are the real engine of our economy — they don't just create wealth, they distribute it to the middle class.",
+      "None of these are billion-dollar companies. They solved real daily problems — unemployment, no transport, no healthcare. Entrepreneurship isn't about being extraordinary. It is about seeing an ordinary problem and refusing to ignore it.",
+      "We must be honest. Saying 'just start a business' while ignoring these barriers is dishonest. The system is genuinely hard. But naming the problem is the first step to demanding it be fixed — and to finding ways around it until it is.",
+      "While traditional industries lose hours to load-shedding, the digital world runs on mobile data and willpower. Pakistan's youth have a natural advantage here. By building software for the world, we bring foreign investment home.",
+      "We need to stop idolizing government jobs. They are comfortable — but they do not grow the economy. Sara failed, rebuilt, and now feeds 15 families. That is how a nation recovers. We need millions of Saras across every city and village.",
+      "Pakistan's future is not in the government's hands alone. It is in the hands of every student, every coder, every person who decides to build something today. You don't need permission. You need a problem worth solving. Thank you."
+    ];
+
+    const slides = document.querySelectorAll('.slide');
+    const total = slides.length;
+    let current = 0, narrationOpen = false;
+    const pf = document.getElementById('progress-fill');
+    const sc = document.getElementById('slide-counter');
+    const nd = document.getElementById('narration-drawer');
+    const nt = document.getElementById('narration-text');
+    const tog = document.getElementById('narration-toggle');
+    const pb = document.getElementById('prev-btn');
+    const nb = document.getElementById('next-btn');
+    const dotNav = document.getElementById('dot-nav');
+
+    for (let i = 0; i < total; i++) {
+      const d = document.createElement('button');
+      d.className = 'dot' + (i === 0 ? ' active' : '');
+      d.setAttribute('aria-label', 'Slide ' + (i + 1));
+      d.onclick = () => goTo(i);
+      dotNav.appendChild(d);
+    }
+
+    function goTo(n) {
+      if (n < 0 || n >= total) return;
+      slides[current].classList.remove('active');
+      slides[current].classList.add('exit');
+      const prev = current;
+      setTimeout(() => slides[prev].classList.remove('exit'), 500);
+      current = n;
+      slides[current].classList.add('active');
+      pf.style.width = ((current + 1) / total * 100) + '%';
+      sc.textContent = (current + 1).toString().padStart(2, '0') + ' / 10';
+      pb.disabled = current === 0;
+      nb.disabled = current === total - 1;
+      document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === current));
+      if (narrationOpen) nt.textContent = narrations[current];
+      if (n === 3) animateCounters();
+    }
+
+    function animateCounters() {
+      setTimeout(() => {
+        document.querySelectorAll('.stat-num[data-target]').forEach(el => {
+          const t = +el.dataset.target;
+          let v = 0;
+          const step = () => { v += Math.ceil(t / 25); if (v >= t) { el.textContent = t; return; } el.textContent = v; requestAnimationFrame(step); };
+          requestAnimationFrame(step);
+        });
+      }, 400);
+    }
+
+    pb.onclick = () => goTo(current - 1);
+    nb.onclick = () => goTo(current + 1);
+    tog.onclick = () => { narrationOpen = !narrationOpen; nd.classList.toggle('open', narrationOpen); tog.classList.toggle('on', narrationOpen); nt.textContent = narrations[current]; };
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === ' ') goTo(current + 1);
+      if (e.key === 'ArrowLeft') goTo(current - 1);
+      if (e.key === 'n' || e.key === 'N') tog.click();
+      if (e.key === 'f' || e.key === 'F') document.getElementById('fullscreen-btn').click();
+    });
+    document.getElementById('fullscreen-btn').onclick = () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => { });
+      else document.exitFullscreen().catch(() => { });
+    };
+
+    /* Particles — teal dots on light bg */
+    const pc = document.getElementById('particles');
+    const cols = ['#028090', '#F96167', '#9DD4DA'];
+    for (let i = 0; i < 20; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.cssText = `left:${Math.random() * 100}%;top:${Math.random() * 100}%;background:${cols[i % 3]};opacity:0.08;--d:${8 + Math.random() * 12}s;--delay:${Math.random() * 10}s`;
+      pc.appendChild(p);
+    }
+
+    /* Swipe */
+    let tx = 0;
+    document.getElementById('stage').addEventListener('touchstart', e => tx = e.touches[0].clientX, { passive: true });
+    document.getElementById('stage').addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 50) goTo(dx < 0 ? current + 1 : current - 1); }, { passive: true });
+
+    pb.disabled = true;
+    pf.style.width = '10%';
+  </script>
+</body>
+
+</html>
